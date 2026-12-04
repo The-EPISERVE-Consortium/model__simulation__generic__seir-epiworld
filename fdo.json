@@ -1,0 +1,137 @@
+{
+  "@context": [
+    "https://schema.org/",
+    { "episerve": "https://api.episerve.zib.de/schemas/model-card/v1#" }
+  ],
+  "@type": "SoftwareApplication",
+  "conformsTo": "https://api.episerve.zib.de/schemas/model-card/v1.json",
+  "name": "model__simulation__generic__seir-epiworld",
+  "description": "Stochastic SEIR model of a homogeneously mixing population (epiworld): daily counts per compartment and new infections for each replicate.",
+  "url": "ghcr.io/the-episerve-consortium/model__simulation__generic__seir-epiworld",
+  "codeRepository": "https://github.com/The-EPISERVE-Consortium/model__simulation__generic__seir-epiworld",
+  "license": "MIT",
+  "applicationCategory": "algorithm",
+  "operatingSystem": "Linux",
+  "runtimePlatform": "Docker",
+  "author": { "@type": "Organization", "name": "EPISERVE Consortium" },
+
+  "episerve:task": {
+    "type": "simulation",
+    "stochastic": true
+  },
+
+  "episerve:parameters": {
+    "type": "object",
+    "required": ["r0", "latent_period", "infectious_period", "population", "days"],
+    "additionalProperties": false,
+    "properties": {
+      "r0": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "unit": "1",
+        "description": "Basic reproduction number: new infections caused by one infectious person in a fully susceptible population.",
+        "pathogenParameter": { "parameter": "reproduction_number", "statistic": "mean", "reproductionType": "basic" }
+      },
+      "latent_period": {
+        "type": "number",
+        "minimum": 1,
+        "unit": "days",
+        "description": "Mean time from infection to the onset of infectiousness (time in E). At least one day, as the model steps in days.",
+        "pathogenParameter": { "parameter": "latent_period", "statistic": "mean" }
+      },
+      "infectious_period": {
+        "type": "number",
+        "minimum": 1,
+        "unit": "days",
+        "description": "Mean time a person stays infectious (time in I). At least one day, as the model steps in days.",
+        "pathogenParameter": { "parameter": "infectious_period", "statistic": "mean" }
+      },
+      "population": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000,
+        "unit": "persons",
+        "description": "Size of the population N."
+      },
+      "initial_exposed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "unit": "persons",
+        "description": "Persons in E on day 0."
+      },
+      "initial_infectious": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 10,
+        "unit": "persons",
+        "description": "Persons in I on day 0."
+      },
+      "initial_recovered": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "unit": "persons",
+        "description": "Persons in R on day 0, e.g. immune from an earlier wave."
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650,
+        "unit": "days",
+        "description": "Number of days to simulate."
+      },
+      "replicates": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "default": 30,
+        "description": "Number of independent runs with the same parameters."
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 42,
+        "description": "Seed of the first replicate; replicate k uses seed + k. The same config always gives the same result."
+      }
+    },
+    "rules": [
+      "initial_exposed + initial_infectious + initial_recovered must not exceed population.",
+      "r0, latent_period and infectious_period are means; a median from a pathogen card is not used in their place."
+    ]
+  },
+
+  "episerve:outputs": [
+    {
+      "file": "states.parquet",
+      "format": "application/vnd.apache.parquet",
+      "description": "One row per replicate and day, from day 0 to days.",
+      "columns": [
+        { "name": "replicate", "role": "replicate", "type": "integer", "description": "Number of the run, from 0." },
+        { "name": "day", "role": "time", "type": "integer", "description": "Day since the start, from 0." },
+        { "name": "S", "role": "state", "type": "integer", "description": "Susceptible persons." },
+        { "name": "E", "role": "state", "type": "integer", "description": "Exposed persons: infected, not yet infectious." },
+        { "name": "I", "role": "state", "type": "integer", "description": "Infectious persons." },
+        { "name": "R", "role": "state", "type": "integer", "description": "Recovered persons." },
+        { "name": "new_infections", "role": "flow", "type": "integer", "description": "Transitions from S to E during the day; 0 on day 0." }
+      ]
+    }
+  ],
+
+  "episerve:resources": {
+    "gpu": 0,
+    "network": false
+  },
+
+  "episerve:documentation": {
+    "method": "Stochastic compartment model S -> E -> I -> R in daily steps, computed with ModelSEIRCONN of epiworld (homogeneous mixing). Each day a susceptible person meets Binomial(I, c/N) infectious people and is infected by any of them, with c = r0 / infectious_period; an exposed person becomes infectious with probability 1 / latent_period, an infectious person recovers with probability 1 / infectious_period. The times in E and I are geometric with these means, and one infectious person in a susceptible population causes r0 infections on average. Initial states are seeded with exact counts.",
+    "intendedUse": "Scenarios for teaching and exploration: how the parameters of a pathogen card shape the course of an epidemic under simple assumptions.",
+    "limitations": "No age structure, contact network, interventions, waning immunity or presymptomatic transmission; closed population without births, deaths or migration. Times in E and I are geometric (memoryless), so their spread is wider than that of most observed latent and infectious periods. Results are conditional scenarios, not forecasts.",
+    "trainingData": "Not trained.",
+    "references": [
+      "https://github.com/UofUEpiBio/epiworld",
+      "https://github.com/UofUEpiBio/epiworldpy"
+    ]
+  }
+}

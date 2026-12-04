@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.pytest_cache
+__pycache__
+work
+output
+.coverage
+htmlcov
+.mypy_cache
+.ruff_cache
+AGENTS.md
+CLAUDE.md
+**/AGENTS.md
+**/CLAUDE.md

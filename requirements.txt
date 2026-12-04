@@ -1,0 +1,5 @@
+epiworldpy==0.17.0.post2
+pandas
+pyarrow
+numpy
+jsonschema>=4.18

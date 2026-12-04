@@ -1,0 +1,97 @@
+name: Build, test, and publish
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+    paths-ignore:
+      - 'documentation/**'
+      - '**/*.md'
+      - 'llms.txt'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'documentation/**'
+      - '**/*.md'
+      - 'llms.txt'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  IMAGE: ghcr.io/the-episerve-consortium/model__simulation__generic__seir-epiworld
+
+jobs:
+  model-card:
+    # Validates fdo.json against the EPISERVE model-card spec. Kept separate
+    # from build-and-test: an invalid card does not stop the image publishing.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: The-EPISERVE-Consortium/episerve_specs@v0.13.0
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+          push: false
+          load: true
+          tags: episerve-model:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run tests inside the built image
+        run: |
+          docker run --rm \
+            --workdir /app \
+            --entrypoint sh \
+            episerve-model:ci \
+            -c "pip install --no-cache-dir -r requirements-test.txt && ruff check src tests && mypy src && python -m pytest tests/ -v --cov=src --cov-report=term-missing"
+
+      - name: Push image (branch push -> latest)
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+          push: true
+          tags: ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+
+      - name: Push image (tag push -> versioned + latest)
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
