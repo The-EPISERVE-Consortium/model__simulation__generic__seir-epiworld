@@ -60,7 +60,7 @@ gives the same `states.parquet`.
 
 `initial_exposed + initial_infectious + initial_recovered` must not exceed
 `population`. Latent and infectious periods below one day are not possible, as
-the model steps in days. The model card (`fdo.json`) is the source of these
+the model steps in days. The model card (`model-card.json`) is the source of these
 rules; `src/config_schema.py` checks `config.json` against it.
 
 ## Output
@@ -105,7 +105,7 @@ docker run --rm -v $PWD/work/input:/work/input -v $PWD/work/output:/work/output 
 
 ```bash
 ruff check src tests && mypy src && pytest tests/ -v --cov=src
-episerve-validate fdo.json   # model card, see episerve_specs
+episerve-validate model-card.json   # model card, see episerve_specs
 ```
 
 CI runs the same checks inside the image (`.github/workflows/publish.yml`) and

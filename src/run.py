@@ -54,7 +54,7 @@ def main() -> int:
     parser.add_argument(
         "--check-config",
         action="store_true",
-        help="validate config.json against fdo.json and exit without simulating",
+        help="validate config.json against model-card.json and exit without simulating",
     )
     args = parser.parse_args()
 
@@ -71,7 +71,7 @@ def main() -> int:
     try:
         resolved, config_errors = validate_config(config)
     except SchemaError as exc:
-        return _fail(f"model card (fdo.json) parameters are invalid: {exc}")
+        return _fail(f"model card (model-card.json) parameters are invalid: {exc}")
 
     if config_errors:
         for error in config_errors:

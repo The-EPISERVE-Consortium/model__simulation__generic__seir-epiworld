@@ -1,6 +1,6 @@
 """Validate ``config.json`` against the model card.
 
-The card (``fdo.json``) declares the accepted run parameters as a JSON Schema
+The card (``model-card.json``) declares the accepted run parameters as a JSON Schema
 under ``episerve:parameters``.  This module is the single place that reads and
 enforces it, so the CLI, ``--check-config`` and the tests all apply the same
 rules:
@@ -23,8 +23,8 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError as JsonSchemaError
 
-# fdo.json sits next to src/, not inside it.
-CARD_PATH = Path(__file__).resolve().parent.parent / "fdo.json"
+# model-card.json sits next to src/, not inside it.
+CARD_PATH = Path(__file__).resolve().parent.parent / "model-card.json"
 
 
 class SchemaError(Exception):
@@ -105,7 +105,7 @@ def validate_config(config: dict, parameters: dict | None = None) -> tuple[dict,
     Args:
         config: Parsed contents of ``config.json``.
         parameters: The card's ``episerve:parameters``; loaded from
-            ``fdo.json`` when omitted.
+            ``model-card.json`` when omitted.
 
     Returns:
         ``(resolved, errors)``.  ``resolved`` contains every declared key with

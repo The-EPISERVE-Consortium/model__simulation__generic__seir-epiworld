@@ -1,6 +1,6 @@
 """Tests for the card-driven config validation and the card itself.
 
-The card groups double as a lint of ``fdo.json``: a malformed card, or one
+The card groups double as a lint of ``model-card.json``: a malformed card, or one
 that drifts from the model constants or the output, fails the build.
 """
 
@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 import model  # noqa: E402
 from config_schema import SchemaError, load_parameters, validate_config  # noqa: E402
 
-CARD = json.loads((REPO_ROOT / "fdo.json").read_text())
+CARD = json.loads((REPO_ROOT / "model-card.json").read_text())
 MINIMAL = {"r0": 2.5, "latent_period": 3.9, "infectious_period": 4, "population": 10000, "days": 100}
 
 
@@ -150,7 +150,7 @@ def test_config_must_be_an_object():
     ],
 )
 def test_malformed_cards_are_rejected(tmp_path, card):
-    path = tmp_path / "fdo.json"
+    path = tmp_path / "model-card.json"
     path.write_text(json.dumps(card))
     with pytest.raises(SchemaError):
         load_parameters(path)
@@ -162,7 +162,7 @@ def test_missing_card_is_rejected(tmp_path):
 
 
 def test_invalid_json_card_is_rejected(tmp_path):
-    path = tmp_path / "fdo.json"
+    path = tmp_path / "model-card.json"
     path.write_text("{ not json")
     with pytest.raises(SchemaError):
         load_parameters(path)
