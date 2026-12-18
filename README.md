@@ -55,6 +55,8 @@ gives the same `states.parquet`.
 | `initial_exposed` | integer | no | 0 | ≥ 0 | persons in E on day 0 |
 | `initial_infectious` | integer | no | 10 | ≥ 0 | persons in I on day 0 |
 | `initial_recovered` | integer | no | 0 | ≥ 0 | persons in R on day 0 |
+| `vaccination_coverage` | number | no | 0 | 0–1 | share of the population that is vaccinated |
+| `vaccine_efficacy` | number | no | 0 | 0–1 | probability that a vaccinated person is immune (all or nothing); immune persons start in `R` |
 | `replicates` | integer | no | 30 | 1 – 1000 | independent runs |
 | `seed` | integer | no | 42 | ≥ 0 | seed of the first replicate |
 

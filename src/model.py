@@ -22,6 +22,12 @@ works with proportions and rounds them down in floating point, which can put a
 person into the wrong state (for example no infectious person for N = 49 and
 one initial infection).
 
+Vaccination is all-or-nothing, as in epiworld's ``ToolVaccine``: a share
+``vaccination_coverage`` of the population is vaccinated, drawn anew in every
+replicate, and each vaccinated person is, with probability ``vaccine_efficacy``,
+immune (starts in R) and otherwise as susceptible as anyone. It does not change
+who starts in E or I.
+
 Everything here is pure: no file access, no clock, no global state.  The same
 arguments always give the same result.
 """
@@ -66,6 +72,8 @@ class Scenario:
     initial_exposed: int = 0
     initial_infectious: int = 10
     initial_recovered: int = 0
+    vaccination_coverage: float = 0.0
+    vaccine_efficacy: float = 0.0
     replicates: int = 30
     seed: int = 42
 
@@ -90,6 +98,10 @@ class Scenario:
             raise ValueError(f"days must be between 1 and {MAX_DAYS}, got {self.days}")
         if not 1 <= self.replicates <= MAX_REPLICATES:
             raise ValueError(f"replicates must be between 1 and {MAX_REPLICATES}, got {self.replicates}")
+        for name in ("vaccination_coverage", "vaccine_efficacy"):
+            value = getattr(self, name)
+            if not 0 <= value <= 1:
+                raise ValueError(f"{name} must be between 0 and 1, got {value}")
         if self.seed < 0:
             raise ValueError(f"seed must not be negative, got {self.seed}")
         initial = {
@@ -122,6 +134,12 @@ def _virus(scenario: Scenario, init_state: int) -> ew.Virus:
     return virus
 
 
+def _protected(rng: random.Random, scenario: Scenario, seeded: set[int]) -> list[int]:
+    """The vaccinated persons who are immune, without those who already start in E, I or R."""
+    vaccinated = rng.sample(range(scenario.population), round(scenario.vaccination_coverage * scenario.population))
+    return [i for i in vaccinated if rng.random() < scenario.vaccine_efficacy and i not in seeded]
+
+
 def _build(scenario: Scenario) -> tuple[epimodels.ModelSEIRCONN, dict]:
     """The epiworld model, and the mutable seed its initial distribution reads."""
     model = epimodels.ModelSEIRCONN(
@@ -144,12 +162,16 @@ def _build(scenario: Scenario) -> tuple[epimodels.ModelSEIRCONN, dict]:
     def distribute(_virus: ew.Virus, m: ew.Model) -> None:
         # Called by epiworld at the start of every run; draws who starts in E, I and R.
         agents = m.get_agents()
-        chosen = random.Random(current["seed"]).sample(range(scenario.population), n_seeded)
+        rng = random.Random(current["seed"])
+        chosen = rng.sample(range(scenario.population), n_seeded)
         for i in chosen[:n_exposed]:
             agents[i].set_virus(m, exposed)
         for i in chosen[n_exposed : n_exposed + n_infectious]:
             agents[i].set_virus(m, infectious)
         for i in chosen[n_exposed + n_infectious :]:
+            agents[i].change_state(m, _RECOVERED)
+        # Drawn after the seeding, so that without vaccination the draws stay as they were.
+        for i in _protected(rng, scenario, set(chosen)):
             agents[i].change_state(m, _RECOVERED)
 
     exposed.set_distribution(distribute)

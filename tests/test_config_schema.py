@@ -91,6 +91,7 @@ def test_valid_config_fills_defaults():
     resolved, errors = validate_config(MINIMAL)
     assert errors == []
     assert resolved == {**MINIMAL, "initial_exposed": 0, "initial_infectious": 10, "initial_recovered": 0,
+                        "vaccination_coverage": 0, "vaccine_efficacy": 0,
                         "replicates": 30, "seed": 42}
 
 

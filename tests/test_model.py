@@ -170,3 +170,29 @@ def test_invalid_scenarios_are_rejected(change, needle):
 
 def test_contact_rate_is_r0_per_infectious_day():
     assert scenario(r0=3.0, infectious_period=4.0).contact_rate == 0.75
+
+
+def test_vaccination_protects_the_expected_share_and_varies_between_replicates():
+    states = simulate(scenario(population=500, initial_infectious=1, vaccination_coverage=0.933,
+                               vaccine_efficacy=0.97, days=1, replicates=200))
+    immune = states[states.day == 0].R
+    assert abs(immune.mean() - 0.933 * 0.97 * 499) < 2
+    assert immune.nunique() > 1
+    assert (states[states.day == 0].I == 1).all()      # the index case stays infectious
+
+
+@pytest.mark.parametrize("change", [{"vaccination_coverage": 1.0}, {"vaccine_efficacy": 1.0}])
+def test_vaccination_needs_both_coverage_and_efficacy(change):
+    states = simulate(scenario(days=30, replicates=3, **change))
+    assert states.equals(simulate(scenario(days=30, replicates=3)))
+
+
+def test_full_protection_leaves_nobody_to_infect():
+    states = simulate(scenario(r0=10, population=200, vaccination_coverage=1, vaccine_efficacy=1, days=40))
+    assert states.new_infections.sum() == 0
+
+
+@pytest.mark.parametrize("name", ["vaccination_coverage", "vaccine_efficacy"])
+def test_vaccination_shares_are_bounded(name):
+    with pytest.raises(ValueError, match=name):
+        simulate(scenario(**{name: 1.5}))

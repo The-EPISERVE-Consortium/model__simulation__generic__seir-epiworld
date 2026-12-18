@@ -75,6 +75,22 @@
         "unit": "persons",
         "description": "Persons in R on day 0, e.g. immune from an earlier wave."
       },
+      "vaccination_coverage": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "unit": "1",
+        "description": "Share of the population that is vaccinated, drawn anew in every replicate."
+      },
+      "vaccine_efficacy": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "unit": "1",
+        "description": "Probability that a vaccinated person is immune; the others are not protected at all. Immune persons start in R."
+      },
       "days": {
         "type": "integer",
         "minimum": 1,
@@ -148,7 +164,7 @@
   },
 
   "episerve:documentation": {
-    "method": "Stochastic compartment model S -> E -> I -> R in daily steps, computed with ModelSEIRCONN of epiworld (homogeneous mixing). Each day a susceptible person meets Binomial(I, c/N) infectious people and is infected by any of them, with c = r0 / infectious_period; an exposed person becomes infectious with probability 1 / latent_period, an infectious person recovers with probability 1 / infectious_period. The times in E and I are geometric with these means, and one infectious person in a susceptible population causes r0 infections on average. Initial states are seeded with exact counts.",
+    "method": "Stochastic compartment model S -> E -> I -> R in daily steps, computed with ModelSEIRCONN of epiworld (homogeneous mixing). Each day a susceptible person meets Binomial(I, c/N) infectious people and is infected by any of them, with c = r0 / infectious_period; an exposed person becomes infectious with probability 1 / latent_period, an infectious person recovers with probability 1 / infectious_period. The times in E and I are geometric with these means, and one infectious person in a susceptible population causes r0 infections on average. Initial states are seeded with exact counts. Vaccination is all-or-nothing: in every replicate a share vaccination_coverage of the population is drawn, each of them immune (in R from day 0) with probability vaccine_efficacy.",
     "intendedUse": "Scenarios for teaching and exploration: how the parameters of a pathogen card shape the course of an epidemic under simple assumptions.",
     "limitations": "No age structure, contact network, interventions, waning immunity or presymptomatic transmission; closed population without births, deaths or migration. Times in E and I are geometric (memoryless), so their spread is wider than that of most observed latent and infectious periods. Results are conditional scenarios, not forecasts.",
     "trainingData": "Not trained.",
