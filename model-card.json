@@ -124,20 +124,20 @@
       "columns": [
         { "name": "day", "role": "time", "type": "integer", "description": "Day since the start, from 0." },
         { "name": "I", "role": "state", "type": "number", "description": "Infectious persons, median of the replicates." },
-        { "name": "I_q10", "role": "other", "type": "number", "description": "10 % quantile of I over the replicates." },
-        { "name": "I_q90", "role": "other", "type": "number", "description": "90 % quantile of I over the replicates." },
+        { "name": "I_q10", "role": "quantile", "level": 0.1, "of": "I", "type": "number" },
+        { "name": "I_q90", "role": "quantile", "level": 0.9, "of": "I", "type": "number" },
         { "name": "new_infections", "role": "flow", "type": "number", "description": "Transitions from S to E during the day, median of the replicates." },
-        { "name": "new_infections_q10", "role": "other", "type": "number", "description": "10 % quantile of new_infections over the replicates." },
-        { "name": "new_infections_q90", "role": "other", "type": "number", "description": "90 % quantile of new_infections over the replicates." },
+        { "name": "new_infections_q10", "role": "quantile", "level": 0.1, "of": "new_infections", "type": "number" },
+        { "name": "new_infections_q90", "role": "quantile", "level": 0.9, "of": "new_infections", "type": "number" },
         { "name": "E", "role": "state", "type": "number", "description": "Exposed persons, median of the replicates." },
-        { "name": "E_q10", "role": "other", "type": "number", "description": "10 % quantile of E over the replicates." },
-        { "name": "E_q90", "role": "other", "type": "number", "description": "90 % quantile of E over the replicates." },
+        { "name": "E_q10", "role": "quantile", "level": 0.1, "of": "E", "type": "number" },
+        { "name": "E_q90", "role": "quantile", "level": 0.9, "of": "E", "type": "number" },
         { "name": "S", "role": "state", "type": "number", "description": "Susceptible persons, median of the replicates." },
-        { "name": "S_q10", "role": "other", "type": "number", "description": "10 % quantile of S over the replicates." },
-        { "name": "S_q90", "role": "other", "type": "number", "description": "90 % quantile of S over the replicates." },
+        { "name": "S_q10", "role": "quantile", "level": 0.1, "of": "S", "type": "number" },
+        { "name": "S_q90", "role": "quantile", "level": 0.9, "of": "S", "type": "number" },
         { "name": "R", "role": "state", "type": "number", "description": "Recovered persons, median of the replicates." },
-        { "name": "R_q10", "role": "other", "type": "number", "description": "10 % quantile of R over the replicates." },
-        { "name": "R_q90", "role": "other", "type": "number", "description": "90 % quantile of R over the replicates." }
+        { "name": "R_q10", "role": "quantile", "level": 0.1, "of": "R", "type": "number" },
+        { "name": "R_q90", "role": "quantile", "level": 0.9, "of": "R", "type": "number" }
       ]
     }
   ],
