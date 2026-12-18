@@ -3,7 +3,8 @@
 Contract with the model runner:
 
 * read ``/work/input/config.json``; the model reads no other input,
-* write ``/work/output/states.parquet``,
+* write ``/work/output/states.parquet`` (every replicate) and ``/work/output/predictions.tsv`` (median and
+  10 % / 90 % quantiles per day),
 * exit 0 on success, non-zero with ``ERROR: <message>`` on stderr otherwise.
 
 ``--check-config`` validates the config against the model card and exits
@@ -21,9 +22,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from config_schema import SchemaError, validate_config
-from model import Scenario, simulate
+from model import Scenario, simulate, summarize
 
 OUTPUT_FILE = "states.parquet"
+SUMMARY_FILE = "predictions.tsv"
 
 
 def _fail(message: str) -> int:
@@ -102,6 +104,9 @@ def main() -> int:
     output_path = output_dir / OUTPUT_FILE
     states.to_parquet(output_path, index=False)
     print(f"Written {len(states)} rows ({scenario.replicates} replicates x {scenario.days + 1} days) to {output_path}")
+    summary_path = output_dir / SUMMARY_FILE
+    summarize(states).to_csv(summary_path, sep="\t", index=False)
+    print(f"Written the daily summary of the replicates to {summary_path}")
     print("Done.")
     return 0
 

@@ -16,7 +16,7 @@ so their values can be taken from published estimates.
 No training, no weights, no network access, no GPU.
 
 **In:** `config.json` under `/work/input/`.
-**Out:** `states.parquet` under `/work/output/`.
+**Out:** `states.parquet` and `predictions.tsv` under `/work/output/`.
 
 ## Method
 
@@ -75,6 +75,11 @@ rules; `src/config_schema.py` checks `config.json` against it.
 | `new_infections` | transitions from S to E during the day (0 on day 0) |
 
 `S + E + I + R = population` in every row.
+
+`predictions.tsv`, one row per day, summarises the replicates for the run preview: `day` and, for `I`,
+`new_infections`, `E`, `S` and `R`, the median and the 10 % and 90 % quantiles (`_q10`, `_q90`). The medians of
+the four compartments need not add up to the population. It is a simulation result, not a forecast, despite
+the file name the platform expects.
 
 ## Limitations
 

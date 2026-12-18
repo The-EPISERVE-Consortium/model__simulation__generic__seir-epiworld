@@ -56,12 +56,16 @@ def test_card_is_a_stochastic_simulation_without_inputs():
 
 
 def test_card_outputs_match_the_written_columns():
-    (output,) = CARD["episerve:outputs"]
+    output, summary = CARD["episerve:outputs"]
     assert output["file"] == "states.parquet"
     assert [c["name"] for c in output["columns"]] == model.OUTPUT_COLUMNS
     roles = {c["name"]: c["role"] for c in output["columns"]}
     assert roles == {"replicate": "replicate", "day": "time", "S": "state", "E": "state", "I": "state",
                      "R": "state", "new_infections": "flow"}
+    assert summary["file"] == "predictions.tsv"
+    scenario = model.Scenario(r0=2, latent_period=2, infectious_period=3, population=100, days=5, replicates=2)
+    written = list(model.summarize(model.simulate(scenario)).columns)
+    assert [c["name"] for c in summary["columns"]] == written
 
 
 def test_card_links_the_epidemiological_parameters_to_a_pathogen_card():

@@ -50,6 +50,10 @@ MAX_REPLICATES = 1000
 OUTPUT_COLUMNS = ["replicate", "day", "S", "E", "I", "R", "new_infections"]
 
 
+# The order of the series in predictions.tsv; the run preview shows the first one first.
+SUMMARY_COLUMNS = ["I", "new_infections", "E", "S", "R"]
+
+
 @dataclass(frozen=True)
 class Scenario:
     """The parameters of one simulation, as in ``config.json``."""
@@ -196,3 +200,24 @@ def simulate(scenario: Scenario) -> pd.DataFrame:
         frame["new_infections"] = new_infections.astype(np.int64)
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)[OUTPUT_COLUMNS]
+
+
+def summarize(states: pd.DataFrame) -> pd.DataFrame:
+    """Summarise the replicates of a simulation day by day.
+
+    Args:
+        states: The output of :func:`simulate`.
+
+    Returns:
+        One row per day: ``day`` and, for each of ``SUMMARY_COLUMNS``, the median over the replicates and
+        the 10 % and 90 % quantiles (``_q10``, ``_q90``). The medians of S, E, I and R need not add up to
+        the population.
+    """
+    by_day = states.groupby("day")[SUMMARY_COLUMNS]
+    median, low, high = by_day.median(), by_day.quantile(0.1), by_day.quantile(0.9)
+    columns = {}
+    for name in SUMMARY_COLUMNS:
+        columns[name] = median[name]
+        columns[f"{name}_q10"] = low[name]
+        columns[f"{name}_q90"] = high[name]
+    return pd.DataFrame(columns).reset_index()

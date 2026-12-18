@@ -40,6 +40,11 @@ def test_states_are_written(tmp_path):
     assert (states[states["day"] == 0][["S", "E", "I", "R"]].to_numpy() == [990, 0, 10, 0]).all()
     assert "Engine: epiworldpy" in result.stdout
     assert "Written 123 rows (3 replicates x 41 days)" in result.stdout
+    summary = pd.read_csv(work / "output" / "predictions.tsv", sep="\t")
+    assert list(summary.columns[:4]) == ["day", "I", "I_q10", "I_q90"]
+    assert list(summary["day"]) == list(range(41))
+    assert (summary["I_q10"] <= summary["I"]).all() and (summary["I"] <= summary["I_q90"]).all()
+    assert summary["I"].iloc[0] == 10
 
 
 def test_same_config_gives_the_same_file(tmp_path):
